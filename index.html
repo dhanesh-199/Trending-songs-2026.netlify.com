@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trending-Songs 2026 - Feel The Music. Discover The Trends.</title>
+  <meta name="description" content="Stream trending 2026 music, YouTube & Instagram viral hits, Bollywood, Punjabi, English, Marathi charts, and discover top artists and albums.">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            dark: '#000000',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #000000;
+      color: #ffffff;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ec4899;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-black text-white selection:bg-pink-500 selection:text-white pb-32">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-24 right-6 z-50 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-pink-400/30 transition-all duration-300 transform translate-y-[-200%] opacity-0">
+    <i data-lucide="sparkles" class="w-5 h-5"></i>
+    <span id="toast-text" class="text-xs font-bold">Notification</span>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-black/85 backdrop-blur-xl border-b border-purple-900/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo & Tagline -->
+        <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('home')">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 via-pink-600 to-blue-500 p-0.5 shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform">
+            <div class="w-full h-full bg-black rounded-[14px] flex items-center justify-center">
+              <i data-lucide="music" class="w-6 h-6 text-pink-400 animate-pulse"></i>
+            </div>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-pink-200 to-purple-400">
+              Trending-Songs <span class="text-pink-500 font-extrabold">2026</span>
+            </h1>
+            <p class="text-xs text-purple-300/80 font-medium hidden sm:block">
+              Feel The Music. Discover The Trends.
+            </p>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+          <div class="relative w-full">
+            <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-400"></i>
+            <input
+              type="text"
+              id="search-input"
+              oninput="handleSearch(this.value)"
+              placeholder="Search songs, artists, albums or categories..."
+              class="w-full bg-zinc-900/80 border border-purple-900/50 rounded-full pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all shadow-inner"
+            />
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-3">
+          <button
+            onclick="openFavoritesModal()"
+            class="relative p-2.5 rounded-full bg-zinc-900/80 border border-purple-900/50 text-pink-400 hover:bg-purple-950/50 transition-colors"
+            title="Favorite Songs"
+          >
+            <i data-lucide="heart" class="w-5 h-5 fill-pink-500 text-pink-500"></i>
+            <span id="fav-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-pink-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center hidden">0</span>
+          </button>
+
+          <button
+            onclick="openAdminModal()"
+            class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold text-xs shadow-lg shadow-purple-600/30 transition-all hover:scale-105"
+          >
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            Admin Dashboard
+          </button>
+
+          <button
+            onclick="toggleMobileMenu()"
+            class="md:hidden p-2.5 rounded-full bg-zinc-950 border border-purple-900/50 text-white hover:bg-zinc-900"
+          >
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Search -->
+    <div class="md:hidden px-4 pb-3">
+      <div class="relative w-full">
+        <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-400"></i>
+        <input
+          type="text"
+          oninput="handleSearch(this.value)"
+          placeholder="Search songs, artists, albums..."
+          class="w-full bg-zinc-900 border border-purple-900/50 rounded-full pl-10 pr-4 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500"
+        />
+      </div>
+    </div>
+
+    <!-- Sub-bar Nav -->
+    <div class="hidden lg:block bg-zinc-950/60 border-t border-purple-950/50 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 flex items-center space-x-1 py-2">
+        <button onclick="switchTab('home')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 bg-purple-600/30 text-pink-300 border border-pink-500/30" data-tab="home"><i data-lucide="sparkles" class="w-4 h-4 text-pink-400"></i> Home</button>
+        <button onclick="switchTab('trending')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="trending"><i data-lucide="trending-up" class="w-4 h-4 text-purple-400"></i> Trending</button>
+        <button onclick="switchTab('youtube')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="youtube"><i data-lucide="youtube" class="w-4 h-4 text-purple-400"></i> YouTube Hits</button>
+        <button onclick="switchTab('instagram')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="instagram"><i data-lucide="instagram" class="w-4 h-4 text-purple-400"></i> Instagram Viral</button>
+        <button onclick="switchTab('new')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="new"><i data-lucide="disc-3" class="w-4 h-4 text-purple-400"></i> New Releases</button>
+        <button onclick="switchTab('albums')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="albums"><i data-lucide="disc-3" class="w-4 h-4 text-purple-400"></i> Albums</button>
+        <button onclick="switchTab('artists')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="artists"><i data-lucide="mic-2" class="w-4 h-4 text-purple-400"></i> Artists</button>
+        <button onclick="switchTab('lyrics')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="lyrics"><i data-lucide="file-text" class="w-4 h-4 text-purple-400"></i> Lyrics</button>
+        <button onclick="switchTab('about')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="about"><i data-lucide="info" class="w-4 h-4 text-purple-400"></i> About Us</button>
+        <button onclick="switchTab('contact')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="contact"><i data-lucide="mail" class="w-4 h-4 text-purple-400"></i> Contact</button>
+        <button onclick="switchTab('privacy')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="privacy"><i data-lucide="lock" class="w-4 h-4 text-purple-400"></i> Privacy</button>
+        <button onclick="switchTab('terms')" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-2 text-zinc-400 hover:text-white" data-tab="terms"><i data-lucide="file-check" class="w-4 h-4 text-purple-400"></i> Terms</button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden absolute top-full left-0 w-full bg-black/95 backdrop-blur-2xl border-b border-purple-900/50 py-4 px-6 shadow-2xl z-50 max-h-[75vh] overflow-y-auto">
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button onclick="switchTab('home'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">Home</button>
+        <button onclick="switchTab('trending'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">Trending</button>
+        <button onclick="switchTab('youtube'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">YouTube Hits</button>
+        <button onclick="switchTab('instagram'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">Instagram Viral</button>
+        <button onclick="switchTab('new'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">New Releases</button>
+        <button onclick="switchTab('albums'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">Albums</button>
+        <button onclick="switchTab('artists'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">Artists</button>
+        <button onclick="switchTab('lyrics'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">Lyrics</button>
+        <button onclick="switchTab('about'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">About Us</button>
+        <button onclick="switchTab('contact'); toggleMobileMenu();" class="p-3 rounded-xl bg-zinc-900 text-xs font-semibold text-left">Contact Us</button>
+      </div>
+      <button onclick="openAdminModal(); toggleMobileMenu();" class="w-full py-3 rounded-xl bg-purple-900/40 border border-purple-500/40 text-pink-300 font-semibold text-xs flex items-center justify-center gap-2">
+        <i data-lucide="settings" class="w-4 h-4"></i> Admin Dashboard
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
+
+    <!-- HOME TAB -->
+    <div id="tab-home" class="space-y-10">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-950 via-zinc-950 to-indigo-950 border border-purple-800/40 shadow-2xl p-6 sm:p-10">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-pink-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500/10 border border-pink-500/30 text-pink-400 text-xs font-bold tracking-wide uppercase">
+              <i data-lucide="flame" class="w-4 h-4 text-pink-500 animate-bounce"></i>
+              <span>#1 Trending Track of 2026</span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+                Discover What's <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-400 to-blue-400">Trending in 2026</span>
+              </h2>
+              <p class="text-zinc-300 text-sm sm:text-base max-w-xl font-medium">
+                Stream the hottest YouTube trending music, Instagram reel viral anthems, Bollywood blockbusters, and global chartbusters instantly.
+              </p>
+            </div>
+
+            <div id="hero-song-card" class="bg-zinc-900/60 backdrop-blur-md border border-purple-900/40 rounded-2xl p-4 flex items-center gap-4 max-w-lg shadow-lg">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 relative hidden lg:flex justify-center items-center">
+            <div id="hero-cover-container" class="relative w-72 h-72 rounded-3xl overflow-hidden shadow-2xl border-2 border-pink-500/30 group">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Music Categories</h2>
+          <span class="text-xs text-zinc-400">Explore 2026 Genres</span>
+        </div>
+        <div id="categories-container" class="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-none">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Search Results Section (if active) -->
+      <div id="search-results-section" class="space-y-4 hidden">
+        <div class="flex items-center justify-between">
+          <h2 id="search-title" class="text-xl font-black text-white">Search & Filter Results</h2>
+          <button onclick="clearSearch()" class="text-xs text-pink-400 hover:underline">Clear Filters</button>
+        </div>
+        <div id="search-results-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- Featured Trending -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="flame" class="w-5 h-5 text-pink-500"></i>
+            <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Featured Trending 2026</h2>
+          </div>
+          <button onclick="switchTab('trending')" class="text-xs text-pink-400 font-bold hover:underline">View All Charts →</button>
+        </div>
+        <div id="featured-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- YouTube Top 10 -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="youtube" class="w-5 h-5 text-red-500"></i>
+            <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Top YouTube Trending 2026</h2>
+          </div>
+          <button onclick="switchTab('youtube')" class="text-xs text-pink-400 font-bold hover:underline">View All YouTube →</button>
+        </div>
+        <div id="youtube-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- Instagram Viral -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="instagram" class="w-5 h-5 text-pink-500"></i>
+            <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Instagram Reels Viral Audio</h2>
+          </div>
+          <button onclick="switchTab('instagram')" class="text-xs text-pink-400 font-bold hover:underline">View All Instagram →</button>
+        </div>
+        <div id="instagram-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- Artists -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="mic-2" class="w-5 h-5 text-purple-400"></i>
+            <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Trending Artists 2026</h2>
+          </div>
+          <button onclick="switchTab('artists')" class="text-xs text-pink-400 font-bold hover:underline">View All Artists →</button>
+        </div>
+        <div id="artists-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- Albums -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="disc-3" class="w-5 h-5 text-purple-400"></i>
+            <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">Popular Albums 2026</h2>
+          </div>
+          <button onclick="switchTab('albums')" class="text-xs text-pink-400 font-bold hover:underline">View All Albums →</button>
+        </div>
+        <div id="albums-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- TRENDING TAB -->
+    <div id="tab-trending" class="space-y-6 hidden">
+      <div class="bg-gradient-to-r from-purple-950 via-zinc-950 to-indigo-950 border border-purple-800/40 rounded-3xl p-8 shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Trending Charts 2026</h1>
+        <p class="text-zinc-300 text-sm mt-2">Real-time updated ranking charts for YouTube Music, Instagram Reels, Bollywood, Punjabi, and Global Top 50.</p>
+      </div>
+      <div id="trending-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+    </div>
+
+    <!-- YOUTUBE TAB -->
+    <div id="tab-youtube" class="space-y-6 hidden">
+      <div class="bg-gradient-to-r from-red-950/40 via-zinc-950 to-purple-950 border border-red-900/40 rounded-3xl p-8 shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-black text-white">YouTube Music Trending 2026</h1>
+        <p class="text-zinc-300 text-sm mt-2">The most watched and streamed music videos and audio tracks across YouTube India and Global charts.</p>
+      </div>
+      <div id="youtube-full-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+    </div>
+
+    <!-- INSTAGRAM TAB -->
+    <div id="tab-instagram" class="space-y-6 hidden">
+      <div class="bg-gradient-to-r from-pink-950/40 via-purple-950 to-zinc-950 border border-pink-900/40 rounded-3xl p-8 shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Instagram Reels Trending 2026</h1>
+        <p class="text-zinc-300 text-sm mt-2">The sound tracks powering millions of viral reels and Instagram short videos in 2026.</p>
+      </div>
+      <div id="instagram-full-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+    </div>
+
+    <!-- NEW RELEASES TAB -->
+    <div id="tab-new" class="space-y-6 hidden">
+      <div class="bg-gradient-to-r from-indigo-950 via-zinc-950 to-purple-950 border border-indigo-900/40 rounded-3xl p-8 shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Latest Music Releases 2026</h1>
+        <p class="text-zinc-300 text-sm mt-2">Brand new singles, albums, and EP releases dropping this week across all regional languages.</p>
+      </div>
+      <div id="new-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+    </div>
+
+    <!-- ALBUMS TAB -->
+    <div id="tab-albums" class="space-y-6 hidden">
+      <div class="bg-gradient-to-r from-purple-950 via-zinc-950 to-pink-950 border border-purple-900/40 rounded-3xl p-8 shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Popular Albums 2026</h1>
+        <p class="text-zinc-300 text-sm mt-2">Explore full music albums from top artists and composers.</p>
+      </div>
+      <div id="albums-full-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6"></div>
+    </div>
+
+    <!-- ARTISTS TAB -->
+    <div id="tab-artists" class="space-y-6 hidden">
+      <div class="bg-gradient-to-r from-purple-950 via-zinc-950 to-indigo-950 border border-purple-900/40 rounded-3xl p-8 shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Trending Artists 2026</h1>
+        <p class="text-zinc-300 text-sm mt-2">Discover the superstars and hitmakers driving the global music scene in 2026.</p>
+      </div>
+      <div id="artists-full-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+    </div>
+
+    <!-- LYRICS TAB -->
+    <div id="tab-lyrics" class="space-y-6 hidden">
+      <div class="bg-gradient-to-r from-purple-950 via-zinc-950 to-indigo-950 border border-purple-900/40 rounded-3xl p-8 shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Song Lyrics Directory</h1>
+        <p class="text-zinc-300 text-sm mt-2">Read full verified lyrics in Hindi, English, Punjabi, and regional languages for all trending 2026 hits.</p>
+      </div>
+      <div id="lyrics-full-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- ABOUT TAB -->
+    <div id="tab-about" class="max-w-3xl mx-auto bg-zinc-900/60 border border-purple-900/40 rounded-3xl p-8 space-y-6 hidden">
+      <h1 class="text-3xl font-black text-white">About Trending-Songs 2026</h1>
+      <p class="text-zinc-300 text-sm leading-relaxed">
+        Welcome to <strong class="text-white">Trending-Songs 2026</strong> — your premier destination for discovering and streaming the latest trending music, YouTube hits, Instagram viral audio, Bollywood chartbusters, Punjabi anthems, and international releases.
+      </p>
+    </div>
+
+    <!-- CONTACT TAB -->
+    <div id="tab-contact" class="max-w-xl mx-auto bg-zinc-900/60 border border-purple-900/40 rounded-3xl p-8 space-y-6 hidden">
+      <h1 class="text-3xl font-black text-white">Contact Us</h1>
+      <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Your Name</label>
+          <input type="text" required class="w-full bg-zinc-950 border border-purple-900/50 rounded-xl px-4 py-2.5 text-xs text-white" placeholder="John Doe">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Email Address</label>
+          <input type="email" required class="w-full bg-zinc-950 border border-purple-900/50 rounded-xl px-4 py-2.5 text-xs text-white" placeholder="john@example.com">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Your Message</label>
+          <textarea rows="4" required class="w-full bg-zinc-950 border border-purple-900/50 rounded-xl p-4 text-xs text-white" placeholder="Write your message..."></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-sm">Send Message</button>
+      </form>
+    </div>
+
+    <!-- PRIVACY TAB -->
+    <div id="tab-privacy" class="max-w-3xl mx-auto bg-zinc-900/60 border border-purple-900/40 rounded-3xl p-8 space-y-4 hidden">
+      <h1 class="text-3xl font-black text-white">Privacy Policy</h1>
+      <p class="text-zinc-300 text-xs leading-relaxed">At Trending-Songs 2026, we respect your privacy and protect your personal information.</p>
+    </div>
+
+    <!-- TERMS TAB -->
+    <div id="tab-terms" class="max-w-3xl mx-auto bg-zinc-900/60 border border-purple-900/40 rounded-3xl p-8 space-y-4 hidden">
+      <h1 class="text-3xl font-black text-white">Terms and Conditions</h1>
+      <p class="text-zinc-300 text-xs leading-relaxed">By using Trending-Songs 2026, you agree to our terms of service and authorized streaming guidelines.</p>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-black border-t border-purple-900/40 text-zinc-400 text-xs py-12 pb-32">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <p>© 2026 Trending-Songs 2026. All rights reserved. Feel The Music. Discover The Trends.</p>
+    </div>
+  </footer>
+
+  <!-- Persistent Music Player -->
+  <div id="persistent-player" class="fixed bottom-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-2xl border-t border-purple-900/40 px-4 py-3 shadow-2xl">
+    <audio id="audio-element"></audio>
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 w-full md:w-1/4">
+        <img id="player-cover" src="" class="w-14 h-14 rounded-xl object-cover shadow-lg border border-purple-500/30 flex-shrink-0">
+        <div class="min-w-0 flex-1">
+          <h4 id="player-title" class="text-white font-bold text-sm truncate">Select a song</h4>
+          <p id="player-artist" class="text-pink-400 text-xs truncate animate-pulse font-medium">♪ Feel The Music. Discover The Trends.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center w-full md:w-2/4 space-y-2">
+        <div class="flex items-center gap-6">
+          <button onclick="togglePlay()" class="w-11 h-11 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-pink-500/30">
+            <i id="play-pause-icon" data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+          </button>
+        </div>
+        <div class="flex items-center gap-3 w-full max-w-xl text-xs text-zinc-400">
+          <span id="current-time">0:00</span>
+          <input type="range" id="progress-bar" value="0" max="100" oninput="seekAudio(this.value)" class="flex-1 h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-pink-500">
+          <span id="duration-time">0:00</span>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center justify-end gap-4 w-1/4">
+        <button onclick="openLyricsFromPlayer()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 border border-purple-900/50 text-purple-300 text-xs font-semibold">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Lyrics
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Song Details Modal -->
+  <div id="details-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 hidden">
+    <div class="relative w-full max-w-2xl bg-zinc-950 border border-purple-900/50 rounded-3xl p-6 sm:p-8">
+      <button onclick="closeDetailsModal()" class="absolute top-4 right-4 p-2 rounded-full bg-zinc-900 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div id="details-content" class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center"></div>
+    </div>
+  </div>
+
+  <!-- Lyrics Modal -->
+  <div id="lyrics-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden">
+    <div class="relative w-full max-w-2xl bg-zinc-950 border border-purple-900/50 rounded-3xl p-6 flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between pb-4 border-b border-purple-900/40">
+        <h3 id="lyrics-title" class="text-white font-black text-lg">Song Lyrics</h3>
+        <button onclick="closeLyricsModal()" class="p-2 rounded-full bg-zinc-900 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="lyrics-body" class="p-6 overflow-y-auto space-y-2 text-center font-serif text-zinc-200"></div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden">
+    <div class="relative w-full max-w-4xl bg-zinc-950 border border-purple-900/50 rounded-3xl p-6 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between pb-4 border-b border-purple-900/40">
+        <h2 class="text-xl font-black text-white">Admin Dashboard</h2>
+        <button onclick="closeAdminModal()" class="p-2 rounded-full bg-zinc-900 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <form onsubmit="handleAdminSubmit(event)" class="space-y-4">
+          <h3 class="text-sm font-bold text-pink-400">Add / Edit Trending Song</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input type="text" id="admin-title" required placeholder="Song Title" class="bg-zinc-900 border border-purple-900/50 rounded-xl px-4 py-2.5 text-xs text-white">
+            <input type="text" id="admin-artist" required placeholder="Artist Name" class="bg-zinc-900 border border-purple-900/50 rounded-xl px-4 py-2.5 text-xs text-white">
+            <input type="text" id="admin-cover" placeholder="Cover Image URL" class="bg-zinc-900 border border-purple-900/50 rounded-xl px-4 py-2.5 text-xs text-white" value="https://picsum.photos/seed/new/600/600">
+            <input type="text" id="admin-audio" placeholder="Audio Stream URL" class="bg-zinc-900 border border-purple-900/50 rounded-xl px-4 py-2.5 text-xs text-white" value="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+          </div>
+          <textarea id="admin-lyrics" rows="3" placeholder="Song Lyrics" class="w-full bg-zinc-900 border border-purple-900/50 rounded-xl p-3 text-xs text-white"></textarea>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-xs">Save Song</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorites Modal -->
+  <div id="favorites-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 hidden">
+    <div class="relative w-full max-w-2xl bg-zinc-950 border border-purple-900/50 rounded-3xl p-6 flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between pb-4 border-b border-purple-900/40">
+        <h3 class="text-white font-black text-lg">My Favorite Songs</h3>
+        <button onclick="closeFavoritesModal()" class="p-2 rounded-full bg-zinc-900 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="favorites-list" class="p-6 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_SONGS = [
+      {
+        id: 's11',
+        title: 'Quabeel-e-Tareef (2026 Viral Hit)',
+        artist: 'Jubin Nautiyal & Shreya Ghoshal',
+        composer: 'Mithoon',
+        album: 'Quabeel-e-Tareef OST',
+        year: 2026,
+        language: 'Hindi',
+        duration: '3:55',
+        coverUrl: 'https://picsum.photos/seed/quabeelestamps/600/600',
+        audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3',
+        category: 'Bollywood',
+        sourceType: 'YouTube Trending',
+        plays: 8500000,
+        likes: 740000,
+        isFeatured: true,
+        rank: 1,
+        lyrics: "Teri har ada quabeel-e-tareeef hai,\nTu jo roobaroo hai toh yeh zindagi haseen hai...\nKahin door jaake bhi tu paas lagta hai,\nDil yeh tujhpe har pal fida hota hai.\n\nQuabeel-e-tareeef hai tera ye pyaar,\nTujhpe lutaa doon main ye sansaar...\nO humsafar mere, saath chalna sada,\nTujhsa na duja koi is jahan mein mila!"
+      },
+      {
+        id: 's1',
+        title: 'Nasha 2026 (Viral Anthem)',
+        artist: 'Arijit Singh & Shreya Ghoshal',
+        composer: 'Pritam',
+        album: 'Nasha - The Album',
+        year: 2026,
+        language: 'Hindi',
+        duration: '3:45',
+        coverUrl: 'https://picsum.photos/seed/nasha2026/600/600',
+        audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+        category: 'Bollywood',
+        sourceType: 'YouTube Trending',
+        plays: 4520000,
+        likes: 310000,
+        isFeatured: false,
+        rank: 2,
+        lyrics: "Hawaon mein hai ek nasha,\nTeri yaadon ka silsila...\nDil ye mera tujhi pe fida,\nTu hi meri har subah."
+      },
+      {
+        id: 's2',
+        title: 'Chandigarh Beats (Reel Blast)',
+        artist: 'Diljit Dosanjh & Karan Aujla',
+        composer: 'Proof',
+        album: 'Punjabi Touch 2026',
+        year: 2026,
+        language: 'Punjabi',
+        duration: '2:58',
+        coverUrl: 'https://picsum.photos/seed/chandigarhbeats/600/600',
+        audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+        category: 'Punjabi',
+        sourceType: 'Instagram Viral',
+        plays: 6890000,
+        likes: 540000,
+        isFeatured: false,
+        rank: 3,
+        lyrics: "Chandigarh di sarak te gaddi ghumavaan,\nTere karke main saare shahar nu nachavan..."
+      },
+      {
+        id: 's3',
+        title: 'Electric Sunset (Global Hit)',
+        artist: 'Dua Lipa & The Weeknd',
+        composer: 'Max Martin',
+        album: 'Future Nostalgia 2026',
+        year: 2026,
+        language: 'English',
+        duration: '3:20',
+        coverUrl: 'https://picsum.photos/seed/electricsunset/600/600',
+        audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+        category: 'English',
+        sourceType: 'International',
+        plays: 12400000,
+        likes: 920000,
+        isFeatured: false,
+        rank: 4,
+        lyrics: "Neon lights and fading shadows,\nRunning through the midnight meadows..."
+      },
+      {
+        id: 's4',
+        title: 'Lavangi Mirchi 2026',
+        artist: 'Adarsh Shinde & Shalmali Kholgade',
+        composer: 'Ajay-Atul',
+        album: 'Maharashtra Dhoom',
+        year: 2026,
+        language: 'Marathi',
+        duration: '3:12',
+        coverUrl: 'https://picsum.photos/seed/lavangimirchi/600/600',
+        audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
+        category: 'Marathi',
+        sourceType: 'Marathi',
+        plays: 3100000,
+        likes: 210000,
+        isFeatured: false,
+        rank: 5,
+        lyrics: "Lavangi mirchi, konachi chorni,\nNakhra moti, jashi rang bharni..."
+      }
+    ];
+
+    const ARTISTS = [
+      { id: 'a1', name: 'Arijit Singh', genre: 'Bollywood / Romantic', image: 'https://picsum.photos/seed/arijit/400/400', monthlyListeners: '42.5M', bio: 'The undisputed king of romantic melodies.' },
+      { id: 'a2', name: 'Diljit Dosanjh', genre: 'Punjabi / Global Pop', image: 'https://picsum.photos/seed/diljit/400/400', monthlyListeners: '31.2M', bio: 'Global superstar taking Punjabi music worldwide.' },
+      { id: 'a3', name: 'Dua Lipa', genre: 'Pop / International', image: 'https://picsum.photos/seed/dualipa/400/400', monthlyListeners: '78.9M', bio: 'International pop icon.' },
+      { id: 'a4', name: 'Anirudh Ravichander', genre: 'Tamil / Film Score', image: 'https://picsum.photos/seed/anirudh/400/400', monthlyListeners: '25.6M', bio: 'South Indian hitmaker.' }
+    ];
+
+    const ALBUMS = [
+      { id: 'al1', title: 'Quabeel-e-Tareef OST', artist: 'Jubin Nautiyal', coverUrl: 'https://picsum.photos/seed/quabeelestamps/400/400', year: 2026, songsCount: 8, category: 'Bollywood' },
+      { id: 'al2', title: 'Nasha - The Album', artist: 'Arijit Singh', coverUrl: 'https://picsum.photos/seed/nashaalbum/400/400', year: 2026, songsCount: 8, category: 'Bollywood' },
+      { id: 'al3', title: 'Punjabi Touch 2026', artist: 'Diljit Dosanjh', coverUrl: 'https://picsum.photos/seed/punjabialbum/400/400', year: 2026, songsCount: 10, category: 'Punjabi' },
+      { id: 'al4', title: 'Future Nostalgia 2026', artist: 'Dua Lipa', coverUrl: 'https://picsum.photos/seed/futurealbum/400/400', year: 2026, songsCount: 12, category: 'English' }
+    ];
+
+    const CATEGORIES = ['All', 'Bollywood', 'Punjabi', 'Hindi', 'English', 'Marathi', 'Tamil', 'Telugu'];
+
+    let songs = JSON.parse(localStorage.getItem('trending_songs_static_data') || JSON.stringify(INITIAL_SONGS));
+    let favorites = JSON.parse(localStorage.getItem('trending_songs_static_favs') || '[]');
+    let activeCategory = 'All';
+
+    const audioElement = document.getElementById('audio-element');
+
+    function saveSongs() {
+      localStorage.setItem('trending_songs_static_data', JSON.stringify(songs));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').innerText = msg;
+      toast.classList.remove('translate-y-[-200%]', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-[-200%]', 'opacity-0');
+      }, 3000);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('main > div').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function renderApp() {
+      renderHero();
+      renderCategories();
+      renderGrids();
+      renderArtists();
+      renderAlbums();
+      renderLyricsList();
+      renderFavoritesModal();
+      lucide.createIcons();
+    }
+
+    function renderHero() {
+      const featured = songs.find(s => s.isFeatured) || songs[0];
+      if (!featured) return;
+      document.getElementById('hero-song-card').innerHTML = `
+        <img src="${featured.coverUrl}" class="w-16 h-16 rounded-xl object-cover shadow-md border border-purple-500/30 flex-shrink-0">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 text-xs text-pink-400 font-semibold mb-0.5">
+            <span>${featured.sourceType} • ${featured.language}</span>
+          </div>
+          <h3 class="text-white font-bold text-base truncate">${featured.title}</h3>
+          <p class="text-zinc-400 text-xs truncate">${featured.artist}</p>
+        </div>
+        <button onclick="playSong('${featured.id}')" class="w-12 h-12 rounded-full bg-gradient-to-r from-pink-500 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-pink-500/30">
+          <i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+        </button>
+      `;
+
+      document.getElementById('hero-cover-container').innerHTML = `
+        <img src="${featured.coverUrl}" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6">
+          <span class="text-xs text-pink-400 font-bold uppercase">Featured 2026 Hit</span>
+          <h2 class="text-xl font-black text-white">${featured.title}</h2>
+          <p class="text-xs text-zinc-300">By ${featured.artist}</p>
+        </div>
+      `;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categories-container');
+      container.innerHTML = CATEGORIES.map(cat => `
+        <button onclick="filterCategory('${cat}')" class="px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${activeCategory === cat ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-lg' : 'bg-zinc-900 border border-purple-900/40 text-zinc-300 hover:text-white'}">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function filterCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      const filtered = cat === 'All' ? songs : songs.filter(s => s.category === cat);
+      renderSongGrid(filtered, 'featured-grid');
+    }
+
+    function renderGrids() {
+      renderSongGrid(songs, 'featured-grid');
+      renderSongGrid(songs.filter(s => s.sourceType === 'YouTube Trending'), 'youtube-grid');
+      renderSongGrid(songs.filter(s => s.sourceType === 'Instagram Viral'), 'instagram-grid');
+      renderSongGrid(songs, 'trending-grid');
+      renderSongGrid(songs.filter(s => s.sourceType === 'YouTube Trending'), 'youtube-full-grid');
+      renderSongGrid(songs.filter(s => s.sourceType === 'Instagram Viral'), 'instagram-full-grid');
+      renderSongGrid(songs, 'new-grid');
+    }
+
+    function renderSongGrid(list, elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.innerHTML = list.map((song, idx) => `
+        <div onclick="openDetailsModal('${song.id}')" class="group relative bg-zinc-900/60 backdrop-blur-md rounded-2xl border border-purple-950/80 p-3.5 hover:border-purple-600/50 cursor-pointer flex flex-col justify-between transition-all">
+          <div class="relative aspect-square rounded-xl overflow-hidden mb-3 bg-zinc-950">
+            <img src="${song.coverUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            ${song.rank ? `<div class="absolute top-2 left-2 w-7 h-7 bg-black/70 backdrop-blur-md text-pink-400 font-black text-xs rounded-lg flex items-center justify-center">#${song.rank}</div>` : ''}
+            <div class="absolute top-2 right-2">
+              <button onclick="toggleFavorite(event, '${song.id}')" class="p-2 rounded-full bg-black/60 text-zinc-300 hover:text-white">
+                <i data-lucide="heart" class="w-3.5 h-3.5 ${favorites.includes(song.id) ? 'fill-pink-500 text-pink-500' : ''}"></i>
+              </button>
+            </div>
+            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <button onclick="event.stopPropagation(); playSong('${song.id}');" class="w-12 h-12 rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 text-white flex items-center justify-center shadow-xl">
+                <i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+              </button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] text-pink-400 font-semibold">
+              <span>${song.sourceType}</span>
+              <span class="text-zinc-400">${song.duration}</span>
+            </div>
+            <h4 class="text-white font-bold text-sm truncate">${song.title}</h4>
+            <p class="text-zinc-400 text-xs truncate">${song.artist}</p>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderArtists() {
+      document.getElementById('artists-grid').innerHTML = ARTISTS.map(a => `
+        <div class="bg-zinc-900/60 border border-purple-900/40 rounded-2xl p-4 text-center">
+          <img src="${a.image}" class="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-2 border-purple-500/30">
+          <h4 class="text-white font-bold text-sm truncate">${a.name}</h4>
+          <p class="text-xs text-pink-400 mb-1">${a.genre}</p>
+          <p class="text-[10px] text-zinc-400">${a.monthlyListeners} monthly listeners</p>
+        </div>
+      `).join('');
+
+      document.getElementById('artists-full-grid').innerHTML = ARTISTS.map(a => `
+        <div class="bg-zinc-900/60 border border-purple-900/40 rounded-3xl p-6 flex items-center gap-5">
+          <img src="${a.image}" class="w-24 h-24 rounded-full object-cover border-2 border-pink-500/40 flex-shrink-0">
+          <div>
+            <span class="text-xs text-pink-400 font-bold">${a.genre}</span>
+            <h3 class="text-white font-black text-lg">${a.name}</h3>
+            <p class="text-zinc-400 text-xs mt-1">${a.bio}</p>
+            <p class="text-xs text-purple-300 font-semibold mt-2">${a.monthlyListeners} Monthly Listeners</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAlbums() {
+      document.getElementById('albums-grid').innerHTML = ALBUMS.map(al => `
+        <div class="bg-zinc-900/60 border border-purple-900/40 rounded-2xl p-3.5">
+          <img src="${al.coverUrl}" class="w-full aspect-square rounded-xl object-cover mb-3">
+          <h4 class="text-white font-bold text-sm truncate">${al.title}</h4>
+          <p class="text-xs text-zinc-400 truncate">${al.artist}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('albums-full-grid').innerHTML = ALBUMS.map(al => `
+        <div class="bg-zinc-900/60 border border-purple-900/40 rounded-2xl p-4">
+          <img src="${al.coverUrl}" class="w-full aspect-square rounded-xl object-cover mb-4">
+          <span class="text-[10px] text-pink-400 font-bold uppercase">${al.category} • ${al.year}</span>
+          <h3 class="text-white font-bold text-base mt-1">${al.title}</h3>
+          <p class="text-zinc-400 text-xs">${al.artist} • ${al.songsCount} Songs</p>
+        </div>
+      `).join('');
+    }
+
+    function renderLyricsList() {
+      document.getElementById('lyrics-full-grid').innerHTML = songs.map(song => `
+        <div onclick="openLyricsModal('${song.id}')" class="bg-zinc-900/60 border border-purple-900/40 rounded-2xl p-5 flex items-center justify-between cursor-pointer hover:border-pink-500/50">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <img src="${song.coverUrl}" class="w-12 h-12 rounded-xl object-cover border border-purple-500/30 flex-shrink-0">
+            <div class="min-w-0">
+              <h4 class="text-white font-bold text-sm truncate">${song.title}</h4>
+              <p class="text-zinc-400 text-xs truncate">${song.artist}</p>
+            </div>
+          </div>
+          <i data-lucide="file-text" class="w-5 h-5 text-pink-400"></i>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function handleSearch(query) {
+      if (!query.trim()) {
+        document.getElementById('search-results-section').classList.add('hidden');
+        return;
+      }
+      document.getElementById('search-results-section').classList.remove('hidden');
+      const q = query.toLowerCase();
+      const results = songs.filter(s => s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q) || s.category.toLowerCase().includes(q));
+      document.getElementById('search-title').innerText = `Search Results (${results.length})`;
+      renderSongGrid(results, 'search-results-grid');
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-results-section').classList.add('hidden');
+    }
+
+    function playSong(id) {
+      const song = songs.find(s => s.id === id);
+      if (!song) return;
+      audioElement.src = song.audioUrl;
+      audioElement.play().catch(() => {});
+      document.getElementById('player-cover').src = song.coverUrl;
+      document.getElementById('player-title').innerText = song.title;
+      document.getElementById('player-artist').innerText = song.artist;
+      document.getElementById('play-pause-icon').setAttribute('data-lucide', 'pause');
+      lucide.createIcons();
+      showToast(`Now Playing: ${song.title}`);
+    }
+
+    function togglePlay() {
+      if (audioElement.paused) {
+        audioElement.play();
+        document.getElementById('play-pause-icon').setAttribute('data-lucide', 'pause');
+      } else {
+        audioElement.pause();
+        document.getElementById('play-pause-icon').setAttribute('data-lucide', 'play');
+      }
+      lucide.createIcons();
+    }
+
+    audioElement.ontimeupdate = () => {
+      if (audioElement.duration) {
+        const progress = (audioElement.currentTime / audioElement.duration) * 100;
+        document.getElementById('progress-bar').value = progress;
+        document.getElementById('current-time').innerText = formatTime(audioElement.currentTime);
+        document.getElementById('duration-time').innerText = formatTime(audioElement.duration);
+      }
+    };
+
+    function seekAudio(val) {
+      if (audioElement.duration) {
+        audioElement.currentTime = (val / 100) * audioElement.duration;
+      }
+    }
+
+    function formatTime(secs) {
+      const mins = Math.floor(secs / 60);
+      const remainingSecs = Math.floor(secs % 60);
+      return `${mins}:${remainingSecs < 10 ? '0' : ''}${remainingSecs}`;
+    }
+
+    function toggleFavorite(e, id) {
+      e.stopPropagation();
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+        showToast('Removed from favorites');
+      } else {
+        favorites.push(id);
+        showToast('Added to favorites');
+      }
+      localStorage.setItem('trending_songs_static_favs', JSON.stringify(favorites));
+      renderGrids();
+      renderFavoritesModal();
+    }
+
+    function openFavoritesModal() {
+      document.getElementById('favorites-modal').classList.remove('hidden');
+      renderFavoritesModal();
+    }
+    function closeFavoritesModal() {
+      document.getElementById('favorites-modal').classList.add('hidden');
+    }
+
+    function renderFavoritesModal() {
+      const favSongs = songs.filter(s => favorites.includes(s.id));
+      document.getElementById('fav-badge').innerText = favorites.length;
+      if (favorites.length > 0) document.getElementById('fav-badge').classList.remove('hidden');
+      else document.getElementById('fav-badge').classList.add('hidden');
+
+      document.getElementById('favorites-list').innerHTML = favSongs.length ? favSongs.map(song => `
+        <div class="flex items-center justify-between bg-zinc-900 border border-purple-900/40 rounded-2xl p-3.5">
+          <div class="flex items-center gap-3">
+            <img src="${song.coverUrl}" class="w-12 h-12 rounded-xl object-cover">
+            <div>
+              <h4 class="text-white font-bold text-sm">${song.title}</h4>
+              <p class="text-zinc-400 text-xs">${song.artist}</p>
+            </div>
+          </div>
+          <button onclick="playSong('${song.id}'); closeFavoritesModal();" class="p-2.5 rounded-full bg-pink-600 text-white"><i data-lucide="play" class="w-4 h-4 fill-white"></i></button>
+        </div>
+      `).join('') : '<p class="text-center text-zinc-500 py-8">No favorites added yet.</p>';
+      lucide.createIcons();
+    }
+
+    function openDetailsModal(id) {
+      const song = songs.find(s => s.id === id);
+      if (!song) return;
+      document.getElementById('details-modal').classList.remove('hidden');
+      document.getElementById('details-content').innerHTML = `
+        <div class="sm:col-span-5 aspect-square rounded-2xl overflow-hidden border border-pink-500/30">
+          <img src="${song.coverUrl}" class="w-full h-full object-cover">
+        </div>
+        <div class="sm:col-span-7 space-y-4">
+          <span class="px-3 py-1 rounded-full bg-pink-500/10 text-pink-400 text-xs font-bold">${song.sourceType} • ${song.language}</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white">${song.title}</h2>
+          <p class="text-pink-300 font-semibold text-sm">${song.artist}</p>
+          <div class="flex gap-3 pt-2">
+            <button onclick="playSong('${song.id}'); closeDetailsModal();" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold text-xs">Play Song</button>
+            <button onclick="openLyricsModal('${song.id}'); closeDetailsModal();" class="p-3 rounded-xl bg-zinc-900 text-purple-300"><i data-lucide="file-text" class="w-5 h-5"></i></button>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+    function closeDetailsModal() {
+      document.getElementById('details-modal').classList.add('hidden');
+    }
+
+    function openLyricsModal(id) {
+      const song = songs.find(s => s.id === id);
+      if (!song) return;
+      document.getElementById('lyrics-modal').classList.remove('hidden');
+      document.getElementById('lyrics-title').innerText = `${song.title} - Lyrics`;
+      document.getElementById('lyrics-body').innerHTML = (song.lyrics || "Lyrics coming soon.").split('\n').map(l => `<p class="text-base">${l}</p>`).join('');
+    }
+    function closeLyricsModal() {
+      document.getElementById('lyrics-modal').classList.add('hidden');
+    }
+    function openLyricsFromPlayer() {
+      openLyricsModal(songs[0].id);
+    }
+
+    function openAdminModal() {
+      document.getElementById('admin-modal').classList.remove('hidden');
+    }
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+    function handleAdminSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('admin-title').value;
+      const artist = document.getElementById('admin-artist').value;
+      const coverUrl = document.getElementById('admin-cover').value;
+      const audioUrl = document.getElementById('admin-audio').value;
+      const lyrics = document.getElementById('admin-lyrics').value;
+
+      const newSong = {
+        id: 's_' + Date.now(),
+        title, artist, composer: 'Independent', album: 'Single 2026', year: 2026, language: 'Hindi', duration: '3:30', coverUrl, audioUrl, category: 'Bollywood', sourceType: 'YouTube Trending', plays: 10000, likes: 1000, lyrics
+      };
+      songs.unshift(newSong);
+      saveSongs();
+      renderApp();
+      closeAdminModal();
+      showToast('Successfully published new song!');
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      alert('Message sent successfully!');
+      e.target.reset();
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
